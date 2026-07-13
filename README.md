@@ -17,14 +17,14 @@ LinkedIn Data Integration Library (DIL) is a collection of generic data integrat
 - Ingest data from one Rest API and egress to another (Rest API) on cloud
 
 # Requirements
-* JDK 1.8
+* JDK 17
 
 If building the distribution with tests turned on:
 * Maven version 3.5.3 
 
 # Instructions to build the distribution
 1. Extract the archive file to your local directory.
-2. Set JAVA_HOME to use JDK 1.8 (JDK 11+ not supported)
+2. Set JAVA_HOME to use JDK 17
 3. Build
 > `./gradlew build` 
 

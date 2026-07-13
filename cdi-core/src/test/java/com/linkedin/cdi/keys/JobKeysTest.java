@@ -18,8 +18,6 @@ import java.util.Map;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.gobblin.configuration.State;
 import org.mockito.Mockito;
-import org.powermock.core.classloader.annotations.PrepareForTest;
-import org.powermock.modules.testng.PowerMockTestCase;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
@@ -28,8 +26,7 @@ import static com.linkedin.cdi.configuration.PropertyCollection.*;
 import static org.mockito.Mockito.*;
 
 
-@PrepareForTest({JsonUtils.class})
-public class JobKeysTest extends PowerMockTestCase {
+public class JobKeysTest {
   private JobKeys jobKeys;
   private Gson gson;
 

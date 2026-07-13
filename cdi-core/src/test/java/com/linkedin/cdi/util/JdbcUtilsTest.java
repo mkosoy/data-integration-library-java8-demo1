@@ -4,18 +4,17 @@
 
 package com.linkedin.cdi.util;
 
-import com.sun.rowset.JdbcRowSetImpl;
+import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Types;
-import javax.sql.rowset.RowSetMetaDataImpl;
 import javax.sql.rowset.serial.SerialBlob;
 import javax.sql.rowset.serial.SerialClob;
 import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.lang.StringUtils;
-import org.mockito.Mock;
-import org.powermock.api.mockito.PowerMockito;
-import org.powermock.core.classloader.annotations.PrepareForTest;
-import org.powermock.modules.testng.PowerMockTestCase;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
+import org.testng.annotations.BeforeMethod;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
@@ -28,17 +27,19 @@ import static org.mockito.Mockito.*;
  * 2.
  */
 
-@PrepareForTest({Base64.class})
-public class JdbcUtilsTest extends PowerMockTestCase {
-
-  @Mock
+public class JdbcUtilsTest {
   private SerialBlob blob;
-  @Mock
   private SerialClob clob;
-  @Mock
-  private JdbcRowSetImpl rowSet;
-  @Mock
-  private RowSetMetaDataImpl rowSetMetaData;
+  private ResultSet rowSet;
+  private ResultSetMetaData rowSetMetaData;
+
+  @BeforeMethod
+  public void setUp() {
+    blob = Mockito.mock(SerialBlob.class);
+    clob = Mockito.mock(SerialClob.class);
+    rowSet = Mockito.mock(ResultSet.class);
+    rowSetMetaData = Mockito.mock(ResultSetMetaData.class);
+  }
 
   /**
    * Test none nullable column type conversion per following rules
@@ -192,10 +193,11 @@ public class JdbcUtilsTest extends PowerMockTestCase {
 
     byte[] ba = "testbytes".getBytes();
     when(blob.getBytes(1L, (int) 1000L)).thenReturn(ba);
-    PowerMockito.mockStatic(Base64.class);
     String expectedBase64String = "TestBase64String";
-    when(Base64.encodeBase64String(ba)).thenReturn(expectedBase64String);
-    Assert.assertEquals(JdbcUtils.readBlobAsString(blob), expectedBase64String);
+    try (MockedStatic<Base64> mocked = mockStatic(Base64.class)) {
+      mocked.when(() -> Base64.encodeBase64String(ba)).thenReturn(expectedBase64String);
+      Assert.assertEquals(JdbcUtils.readBlobAsString(blob), expectedBase64String);
+    }
   }
 
   @Test

@@ -4,16 +4,9 @@
 
 package com.linkedin.cdi.jdbcclient;
 
-import mockit.Mock;
-import mockit.MockUp;
-import org.apache.gobblin.configuration.State;
 import com.linkedin.cdi.util.Database;
-import org.apache.gobblin.password.PasswordManager;
-import org.mockito.Matchers;
 import org.testng.Assert;
 import org.testng.annotations.Test;
-
-import static org.mockito.Mockito.*;
 
 
 @Test
@@ -41,16 +34,4 @@ public class DatabaseTest {
     Database mySqlDb = Database.fromUrl("jdbc:mysql://localhost:3036/test");
     Assert.assertEquals(mySqlDb.getDefaultDriver(), "com.mysql.cj.jdbc.Driver");
   }
-
-  private void mockEncryptionUtils(String expectPassword) {
-    new MockUp<PasswordManager>() {
-      @Mock
-      PasswordManager getInstance(State state) {
-        PasswordManager pm = mock(PasswordManager.class);
-        when(pm.readPassword(Matchers.<String>any())).thenReturn(expectPassword);
-        return pm;
-      }
-    };
-  }
 }
-

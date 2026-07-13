@@ -21,14 +21,12 @@ import org.apache.http.client.methods.HttpDelete;
 import org.apache.http.client.methods.HttpPost;
 import org.apache.http.client.methods.HttpPut;
 import org.apache.http.client.methods.HttpUriRequest;
-import org.powermock.api.mockito.PowerMockito;
-import org.powermock.core.classloader.annotations.PrepareForTest;
-import org.powermock.modules.testng.PowerMockTestCase;
+import org.mockito.MockedStatic;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
-import static org.powermock.api.mockito.PowerMockito.*;
+import static org.mockito.Mockito.*;
 
 
 /**
@@ -38,8 +36,7 @@ import static org.powermock.api.mockito.PowerMockito.*;
  */
 
 @Test
-@PrepareForTest({VariableUtils.class})
-public class HttpRequestMethodTest extends PowerMockTestCase {
+public class HttpRequestMethodTest {
 
   final static String FROM_DATETIME = "2017-01-02T00:00:00-0800";
   final static String TO_DATETIME = "2019-10-25T15:00:00-0700";
@@ -196,14 +193,17 @@ public class HttpRequestMethodTest extends PowerMockTestCase {
    */
   @Test
   public void testGetHttpRequest() throws IOException {
-    PowerMockito.mockStatic(VariableUtils.class);
     String uri = String.format(BASE_URI, VERSION_2);
     Map<String, String> headers = ImmutableMap.of(CONTENT_TYPE, CONTENT_TYPE_VALUE);
     String expected = String.format("%s %s %s", "POST", uri, HTTP_POST_FIX);
     JsonObject parameters = HttpRequestMethodTest.generateParameterString(FROM_DATETIME, TO_DATETIME, "");
-    when(VariableUtils.replaceWithTracking(uri, parameters, true)).thenReturn(new ImmutablePair<>(uri, parameters));
-    when(VariableUtils.replaceWithTracking(headers.get(CONTENT_TYPE), parameters)).thenReturn(new ImmutablePair<>(CONTENT_TYPE, parameters));
-    Assert.assertEquals(HttpRequestMethod.POST.getHttpRequest(String.format(BASE_URI, VERSION_2), parameters, headers).toString(), expected);
+    try (MockedStatic<VariableUtils> mocked = mockStatic(VariableUtils.class)) {
+      mocked.when(() -> VariableUtils.replaceWithTracking(uri, parameters, true))
+          .thenReturn(new ImmutablePair<>(uri, parameters));
+      mocked.when(() -> VariableUtils.replaceWithTracking(headers.get(CONTENT_TYPE), parameters))
+          .thenReturn(new ImmutablePair<>(CONTENT_TYPE, parameters));
+      Assert.assertEquals(HttpRequestMethod.POST.getHttpRequest(String.format(BASE_URI, VERSION_2), parameters, headers).toString(), expected);
+    }
   }
 
   private void addContentType() {

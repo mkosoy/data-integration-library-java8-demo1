@@ -1,11 +1,9 @@
 plugins {
-  id "com.commercehub.gradle.plugin.avro-base" version "0.9.1"
+  id "com.github.davidmc24.gradle.plugin.avro-base" version "1.2.1"
+  id "com.github.johnrengelman.shadow" version "7.1.2"
 }
 
-apply plugin: 'com.github.johnrengelman.shadow'
-apply plugin: 'com.commercehub.gradle.plugin.avro-base'
-
-task generateAvro(type: com.commercehub.gradle.plugin.avro.GenerateAvroJavaTask) {
+task generateAvro(type: com.github.davidmc24.gradle.plugin.avro.GenerateAvroJavaTask) {
   source("src/main/avro")
   outputDir = file("src/main/generatedJava")
 }
@@ -26,62 +24,59 @@ sourceSets {
 }
 
 jacoco {
-  toolVersion = '0.8.0'
+  toolVersion = "0.8.11"
 }
 
 // Exclude classes, packages from Jacoco report, which we don't need to add unit tests for.
 jacocoTestReport {
   afterEvaluate {
-    classDirectories = files(classDirectories.files.collect {
+    classDirectories.setFrom(files(classDirectories.files.collect {
       fileTree(dir: it,
               exclude: ['com/linkedin/cdi/factory'])
-    })
+    }))
   }
 }
 
 apply from: "$rootDir/gradle/java-publishing.gradle"
 
 dependencies {
-  compile externalDependency.'avro'
-  compile externalDependency.'gson'
-  compile externalDependency.'gobblin-core'
-  compile externalDependency.'gobblin-core-base'
-  compile externalDependency.'gobblin-crypto'
-  compile externalDependency.'gobblin-http'
-  compile externalDependency.'gobblin-runtime'
-  compile externalDependency.'gobblin-metadata'
-  compile externalDependency.'gobblin-metastore'
-  compile externalDependency.'awsCore'
-  compile externalDependency.'awsApacheHttp'
-  compile externalDependency.'awsHttpSpi'
-  compile externalDependency.'awsS3'
-  compile externalDependency.'awsUtils'
-  compile externalDependency.'commonsValidator'
-  compile externalDependency.'guava'
-  compile externalDependency.'commonsLang3'
-  compile externalDependency.'testng'
-  compile externalDependency.'jhyde'
-  compile externalDependency.'li-apache-kafka-clients'
+  implementation externalDependency.'avro'
+  implementation externalDependency.'gson'
+  implementation externalDependency.'gobblin-core'
+  implementation externalDependency.'gobblin-core-base'
+  implementation externalDependency.'gobblin-crypto'
+  implementation externalDependency.'gobblin-http'
+  implementation externalDependency.'gobblin-runtime'
+  implementation externalDependency.'gobblin-metadata'
+  implementation externalDependency.'gobblin-metastore'
+  implementation externalDependency.'awsCore'
+  implementation externalDependency.'awsApacheHttp'
+  implementation externalDependency.'awsHttpSpi'
+  implementation externalDependency.'awsS3'
+  implementation externalDependency.'awsUtils'
+  implementation externalDependency.'commonsValidator'
+  implementation externalDependency.'guava'
+  implementation externalDependency.'commonsLang3'
+  implementation externalDependency.'testng'
+  implementation externalDependency.'jhyde'
+  implementation externalDependency.'li-apache-kafka-clients'
   //compile externalDependency.'opencsv'
   implementation(externalDependency.'opencsv') {
     force = true
   }
 
-  runtime externalDependency.'gobblin-azkaban'
-  runtime externalDependency.'gobblin-kafka-08'
-  runtime externalDependency.'gobblin-kafka-common'
-  runtime externalDependency.'gobblin-metrics'
-  runtime externalDependency.'gobblin-data-management'
-  runtime externalDependency.'gobblin-sql'
-  runtime externalDependency.'gson'
-  runtime externalDependency.'jodaTime'
+  runtimeOnly externalDependency.'gobblin-azkaban'
+  runtimeOnly externalDependency.'gobblin-kafka-08'
+  runtimeOnly externalDependency.'gobblin-kafka-common'
+  runtimeOnly externalDependency.'gobblin-metrics'
+  runtimeOnly externalDependency.'gobblin-data-management'
+  runtimeOnly externalDependency.'gobblin-sql'
+  runtimeOnly externalDependency.'gson'
+  runtimeOnly externalDependency.'jodaTime'
   //runtime externalDependency.'kafkaAvroSerde'
 
-  testCompile externalDependency.'jmockit'
-  testCompile externalDependency.'powermock-core'
-  testCompile externalDependency.'powermock-api-mockito'
-  testCompile externalDependency.'powermock-module-testng'
-  testCompile externalDependency.'mockito-core'
+  testImplementation externalDependency.'mockito-core'
+  testImplementation externalDependency.'mockito-inline'
 
 //  compile externalDependency.'slf4j-api'
 //  runtime externalDependency.'commons-csv'
@@ -142,8 +137,11 @@ artifacts {
 }
 
 test {
-  doFirst {
-    def jmockitPath = configurations.getByName("testCompile").copy().files.find {it.name.contains("jmockit") }.absolutePath
-    jvmArgs "-javaagent:$jmockitPath"
-  }
+  jvmArgs(
+      '--add-opens=java.base/java.lang=ALL-UNNAMED',
+      '--add-opens=java.base/java.lang.reflect=ALL-UNNAMED',
+      '--add-opens=java.base/java.io=ALL-UNNAMED',
+      '--add-opens=java.base/java.util=ALL-UNNAMED',
+      '--add-exports=java.base/sun.net.dns=ALL-UNNAMED'
+  )
 }
