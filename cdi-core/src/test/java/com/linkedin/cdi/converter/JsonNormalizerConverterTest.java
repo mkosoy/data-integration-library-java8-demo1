@@ -102,4 +102,98 @@ public class JsonNormalizerConverterTest {
     Assert.assertFalse(underTest.convertRecord(outputSchema, eof, state).iterator().hasNext());
   }
 
+  @Test
+  public void testConvertRecordEmptyBufferAtEof() {
+    setup(sourceSchemaOrdinary, targetSchemaOrdinary, 2);
+    underTest.convertSchema(inputSchema, state);
+
+    JsonObject eof = new JsonObject();
+    eof.addProperty("EOF", "EOF");
+    Assert.assertFalse(underTest.convertRecord(outputSchema, eof, state).iterator().hasNext());
+  }
+
+  @Test
+  public void testNormalizeNullValuesMapTypeFiltered() {
+    setup(sourceSchemaWithNullableFields, targetSchemaWithNullableFields, 2);
+    underTest.convertSchema(inputSchema, state);
+
+    JsonObject record = new JsonObject();
+    record.addProperty("asIs", "dummy");
+    record.add("toBeNormalized0", JsonNull.INSTANCE);
+    record.addProperty("toBeNormalized1", "retained");
+    underTest.convertRecord(outputSchema, record, state);
+
+    JsonObject eof = new JsonObject();
+    eof.addProperty("EOF", "EOF");
+    JsonObject normalizedRecord = underTest.convertRecord(outputSchema, eof, state).iterator().next();
+    JsonObject normalized = normalizedRecord.getAsJsonObject("normalized");
+    Assert.assertFalse(normalized.has("toBeNormalized0"));
+    Assert.assertEquals(normalized.get("toBeNormalized1").getAsString(), "retained");
+  }
+
+  @Test
+  public void testNormalizeNullValuesArrayTypeRetained() {
+    setup(sourceSchemaOrdinary, targetSchemaOrdinary, 2);
+    underTest.convertSchema(inputSchema, state);
+
+    JsonObject record = new JsonObject();
+    record.addProperty("asIs", "dummy");
+    record.add("toBeNormalized1", JsonNull.INSTANCE);
+    record.addProperty("toBeNormalized2", "retained");
+    underTest.convertRecord(outputSchema, record, state);
+
+    JsonObject eof = new JsonObject();
+    eof.addProperty("EOF", "EOF");
+    JsonObject normalizedRecord = underTest.convertRecord(outputSchema, eof, state).iterator().next();
+    JsonObject normalized = normalizedRecord.getAsJsonArray("normalized").get(0).getAsJsonObject();
+    Assert.assertTrue(normalized.has("toBeNormalized1"));
+    Assert.assertTrue(normalized.get("toBeNormalized1").isJsonNull());
+    Assert.assertEquals(normalized.get("toBeNormalized2").getAsString(), "retained");
+  }
+
+  @Test
+  public void testNormalizeEmptyNormalizingFields() {
+    setup(sourceSchemaOrdinary, targetSchemaOrdinary, 2);
+    underTest.convertSchema(inputSchema, state);
+
+    JsonObject record = new JsonObject();
+    record.addProperty("asIs", "dummy");
+    underTest.convertRecord(outputSchema, record, state);
+
+    JsonObject eof = new JsonObject();
+    eof.addProperty("EOF", "EOF");
+    JsonObject normalizedRecord = underTest.convertRecord(outputSchema, eof, state).iterator().next();
+    JsonArray normalized = normalizedRecord.getAsJsonArray("normalized");
+    Assert.assertEquals(normalized.size(), 1);
+    Assert.assertEquals(normalized.get(0).getAsJsonObject().entrySet().size(), 0);
+  }
+
+  @Test
+  public void testConvertSchemaRecordType() {
+    String targetSchemaRecord = "[{\"columnName\":\"asIs\",\"isNullable\":\"false\",\"dataType\":{\"type\":\"string\"}},"
+        + "{\"columnName\":\"normalized\",\"isNullable\":\"false\","
+        + "\"dataType\":{\"type\":\"record\",\"name\":\"normalized\",\"values\":null}}]";
+    setup(sourceSchemaOrdinary, targetSchemaRecord, 2);
+    JsonArray convertedSchema = underTest.convertSchema(inputSchema, state);
+
+    JsonArray values = convertedSchema.get(1).getAsJsonObject().get("dataType")
+        .getAsJsonObject().getAsJsonArray("values");
+    Assert.assertTrue(values.size() > 0);
+    Assert.assertEquals(values.get(0).getAsJsonObject().get("columnName").getAsString(), "toBeNormalized1");
+    Assert.assertEquals(values.get(1).getAsJsonObject().get("columnName").getAsString(), "toBeNormalized2");
+
+    JsonObject record = new JsonObject();
+    record.addProperty("asIs", "dummy");
+    record.addProperty("toBeNormalized1", "one");
+    record.addProperty("toBeNormalized2", "two");
+    underTest.convertRecord(outputSchema, record, state);
+
+    JsonObject eof = new JsonObject();
+    eof.addProperty("EOF", "EOF");
+    JsonObject normalizedRecord = underTest.convertRecord(outputSchema, eof, state).iterator().next();
+    JsonObject normalized = normalizedRecord.getAsJsonObject("normalized");
+    Assert.assertEquals(normalized.get("toBeNormalized1").getAsString(), "one");
+    Assert.assertEquals(normalized.get("toBeNormalized2").getAsString(), "two");
+  }
+
 }
