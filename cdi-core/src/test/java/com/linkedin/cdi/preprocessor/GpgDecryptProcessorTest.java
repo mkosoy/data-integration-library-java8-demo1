@@ -12,7 +12,7 @@ import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.gobblin.crypto.EncryptionConfigParser;
 import org.apache.gobblin.crypto.GPGCodec;
 import org.mockito.Mockito;
-import org.powermock.reflect.Whitebox;
+import com.linkedin.cdi.TestSupport;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
@@ -42,7 +42,7 @@ public class GpgDecryptProcessorTest {
   @Test(expectedExceptions = IllegalArgumentException.class)
   public void testGpgProcessorConstructorWithEmptyPassword() throws Exception {
     parameters.addProperty(EncryptionConfigParser.ENCRYPTION_KEYSTORE_PASSWORD_KEY, StringUtils.EMPTY);
-    Whitebox.invokeMethod(new GpgDecryptProcessor(parameters), "getGpgCodec");
+    TestSupport.invokeMethod(new GpgDecryptProcessor(parameters), "getGpgCodec");
   }
 
   /**

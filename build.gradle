@@ -9,7 +9,7 @@ buildscript {
   ext.gobblinVersion = '0.17.0-dev-303'
   ext.hadoopVersion = '2.3.0'
   ext.hiveVersion = '1.0.1'
-  ext.javaVersion = JavaVersion.VERSION_1_8
+  ext.javaVersion = JavaVersion.VERSION_17
   ext.junitJupiterVersion = '5.6.1'
   ext.log4jVersion = '1.2.17'
   ext.pegasusVersion = '28.3.7'
@@ -19,16 +19,13 @@ buildscript {
   buildscript.repositories.addAll(project.repositories)
 
   dependencies {
-    classpath 'org.apache.ant:ant:1.9.4'
-    classpath 'org.kt3k.gradle.plugin:coveralls-gradle-plugin:1.0.2'
-    classpath 'me.champeau.gradle:jmh-gradle-plugin:0.4.8'
-    classpath "gradle.plugin.nl.javadude.gradle.plugins:license-gradle-plugin:0.14.0"
-    classpath 'org.jfrog.buildinfo:build-info-extractor-gradle:latest.release'
-    classpath 'com.github.jengelman.gradle.plugins:shadow:5.2.0'
+    classpath 'org.jfrog.buildinfo:build-info-extractor-gradle:4.29.4'
     classpath "org.shipkit:shipkit-auto-version:latest.release"
     classpath "org.shipkit:shipkit-changelog:latest.release"
   }
 }
+
+ext.checkstyleVersion = '8.45'
 
 apply from: 'gradle/scripts/dependencyDefinitions.gradle'
 apply from: 'gradle/scripts/configureSubprojects.gradle'
@@ -49,11 +46,9 @@ subprojects {
 }
 
 subprojects { sp ->
-  apply plugin: 'maven'
-
   plugins.withType(JavaPlugin) {
     dependencies {
-      testCompile externalDependency.testng
+      testImplementation externalDependency.testng
     }
 
     tasks.withType(Test) {
@@ -63,16 +58,16 @@ subprojects { sp ->
     checkstyle {
       configDirectory = file("${project.rootDir}/gradle/checkstyle")
       sourceSets = [ getProject().sourceSets.main, getProject().sourceSets.test ]
-      toolVersion = "8.35"
+      toolVersion = checkstyleVersion
       maxWarnings = 0
       ignoreFailures = false
     }
-  }
+    checkstyleMain.source = ["src/main/java", "src/test/java"]
 
-  afterEvaluate {
-    if (project.plugins.hasPlugin('java')) {
-      sourceCompatibility = 1.8
-      targetCompatibility = 1.8
+    java {
+      toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+      }
     }
   }
 

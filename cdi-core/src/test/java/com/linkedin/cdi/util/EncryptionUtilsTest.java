@@ -8,10 +8,7 @@ import com.google.gson.JsonObject;
 import gobblin.configuration.SourceState;
 import org.apache.gobblin.codec.StreamCodec;
 import org.apache.gobblin.password.PasswordManager;
-import org.mockito.Mock;
-import org.powermock.api.mockito.PowerMockito;
-import org.powermock.core.classloader.annotations.PrepareForTest;
-import org.powermock.modules.testng.PowerMockTestCase;
+import org.mockito.MockedStatic;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
@@ -20,12 +17,10 @@ import static com.linkedin.cdi.configuration.PropertyCollection.*;
 import static org.mockito.Mockito.*;
 
 
-@PrepareForTest({PasswordManager.class})
-public class EncryptionUtilsTest extends PowerMockTestCase {
+public class EncryptionUtilsTest {
   private final static String PLAIN_PASSWORD = "password";
   private final static String ENC_PASSWORD = "ENC(M6nV+j0lhqZ36RgvuF5TQMyNvBtXmkPl)";
   private SourceState state;
-  @Mock
   private PasswordManager passwordManager;
 
   @BeforeMethod
@@ -33,27 +28,32 @@ public class EncryptionUtilsTest extends PowerMockTestCase {
     String masterKeyLoc = this.getClass().getResource("/key/master.key").toString();
     state = new SourceState();
     state.setProp(ENCRYPT_KEY_LOC.toString(), masterKeyLoc);
-    PowerMockito.mockStatic(PasswordManager.class);
-    PowerMockito.when(PasswordManager.getInstance(state)).thenReturn(passwordManager);
+    passwordManager = mock(PasswordManager.class);
   }
 
   @Test
   void testDecryption() {
-    when(passwordManager.readPassword(ENC_PASSWORD)).thenReturn(PLAIN_PASSWORD);
-    Assert.assertEquals(SecretManager.getInstance(state).decrypt(ENC_PASSWORD), PLAIN_PASSWORD);
-    Assert.assertEquals(SecretManager.getInstance(state).decrypt(PLAIN_PASSWORD), PLAIN_PASSWORD);
+    try (MockedStatic<PasswordManager> mocked = mockStatic(PasswordManager.class)) {
+      mocked.when(() -> PasswordManager.getInstance(state)).thenReturn(passwordManager);
+      when(passwordManager.readPassword(ENC_PASSWORD)).thenReturn(PLAIN_PASSWORD);
+      Assert.assertEquals(SecretManager.getInstance(state).decrypt(ENC_PASSWORD), PLAIN_PASSWORD);
+      Assert.assertEquals(SecretManager.getInstance(state).decrypt(PLAIN_PASSWORD), PLAIN_PASSWORD);
+    }
   }
 
   @Test
   void testEncryption() {
-    when(passwordManager.encryptPassword(PLAIN_PASSWORD)).thenReturn(ENC_PASSWORD);
-    when(passwordManager.readPassword(ENC_PASSWORD)).thenReturn(PLAIN_PASSWORD);
-    Assert.assertEquals(SecretManager.getInstance(state).decrypt(SecretManager.getInstance(state).encrypt(PLAIN_PASSWORD)),
-        PLAIN_PASSWORD);
+    try (MockedStatic<PasswordManager> mocked = mockStatic(PasswordManager.class)) {
+      mocked.when(() -> PasswordManager.getInstance(state)).thenReturn(passwordManager);
+      when(passwordManager.encryptPassword(PLAIN_PASSWORD)).thenReturn(ENC_PASSWORD);
+      when(passwordManager.readPassword(ENC_PASSWORD)).thenReturn(PLAIN_PASSWORD);
+      Assert.assertEquals(SecretManager.getInstance(state).decrypt(SecretManager.getInstance(state).encrypt(PLAIN_PASSWORD)),
+          PLAIN_PASSWORD);
 
-    when(passwordManager.encryptPassword(ENC_PASSWORD)).thenReturn(ENC_PASSWORD);
-    Assert.assertEquals(SecretManager.getInstance(state).decrypt(SecretManager.getInstance(state).encrypt(ENC_PASSWORD)),
-        PLAIN_PASSWORD);
+      when(passwordManager.encryptPassword(ENC_PASSWORD)).thenReturn(ENC_PASSWORD);
+      Assert.assertEquals(SecretManager.getInstance(state).decrypt(SecretManager.getInstance(state).encrypt(ENC_PASSWORD)),
+          PLAIN_PASSWORD);
+    }
   }
 
   @Test

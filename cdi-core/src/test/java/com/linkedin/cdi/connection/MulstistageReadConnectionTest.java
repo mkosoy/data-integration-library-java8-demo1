@@ -14,18 +14,15 @@ import com.linkedin.cdi.keys.JobKeys;
 import com.linkedin.cdi.util.VariableUtils;
 import com.linkedin.cdi.util.WorkUnitStatus;
 import org.mockito.Mockito;
-import org.powermock.api.mockito.PowerMockito;
-import org.powermock.core.classloader.annotations.PrepareForTest;
-import org.powermock.modules.testng.PowerMockTestCase;
+import org.mockito.MockedStatic;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
-import static org.powermock.api.mockito.PowerMockito.*;
+import static org.mockito.Mockito.*;
 
 
 @Test
-@PrepareForTest(VariableUtils.class)
-public class MulstistageReadConnectionTest extends PowerMockTestCase {
+public class MulstistageReadConnectionTest {
   @Test
   public void testGetNext() throws RetriableAuthenticationException {
     MultistageConnection conn = new MultistageConnection(new SourceState(), new JobKeys(), new ExtractorKeys());
@@ -55,9 +52,10 @@ public class MulstistageReadConnectionTest extends PowerMockTestCase {
     JsonObject obj = new JsonObject();
     Assert.assertEquals(conn.getWorkUnitSpecificString(template, obj), template);
 
-    // Test exception by PowerMock
-    PowerMockito.mockStatic(VariableUtils.class);
-    when(VariableUtils.replaceWithTracking(template, obj, false)).thenThrow(UnsupportedEncodingException.class);
-    Assert.assertEquals(conn.getWorkUnitSpecificString(template, obj), template);
+    try (MockedStatic<VariableUtils> mocked = mockStatic(VariableUtils.class)) {
+      mocked.when(() -> VariableUtils.replaceWithTracking(template, obj, false))
+          .thenThrow(UnsupportedEncodingException.class);
+      Assert.assertEquals(conn.getWorkUnitSpecificString(template, obj), template);
+    }
   }
 }

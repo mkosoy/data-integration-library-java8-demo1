@@ -36,7 +36,7 @@ import org.joda.time.Period;
 import org.joda.time.format.DateTimeFormat;
 import org.joda.time.format.DateTimeFormatter;
 import org.mockito.Mockito;
-import org.powermock.reflect.Whitebox;
+import com.linkedin.cdi.TestSupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.testng.Assert;
@@ -184,7 +184,7 @@ public class AvroExtractorTest {
         ImmutableMap.of("type", "non-epoc", "source", "start_time", "format", "yyyy-MM-dd"));
     when(jobKeys.getDerivedFields()).thenReturn(derivedFields);
     GenericRecord row = createSingletonRecordWithString("testVal");
-    GenericRecord res = Whitebox.invokeMethod(avroExtractor, "addDerivedFields", row);
+    GenericRecord res = TestSupport.invokeMethod(avroExtractor, "addDerivedFields", row);
     Assert.assertEquals(res.getSchema().getFields().size(), 1);
     Optional<Object> fieldValue = AvroUtils.getFieldValue(res, "test");
     Assert.assertTrue(fieldValue.isPresent());
@@ -194,7 +194,7 @@ public class AvroExtractorTest {
     derivedFields = ImmutableMap.of();
     when(jobKeys.getDerivedFields()).thenReturn(derivedFields);
     row = createSingletonRecordWithString("testVal");
-    res = Whitebox.invokeMethod(avroExtractor, "addDerivedFields", row);
+    res = TestSupport.invokeMethod(avroExtractor, "addDerivedFields", row);
     Assert.assertEquals(res.getSchema().getFields().size(), 1);
     fieldValue = AvroUtils.getFieldValue(res, "test");
     Assert.assertTrue(fieldValue.isPresent());
@@ -205,7 +205,7 @@ public class AvroExtractorTest {
         ImmutableMap.of("type", "epoc", "source", "currentdate"));
     when(jobKeys.getDerivedFields()).thenReturn(derivedFields);
     row = createSingletonRecordWithString("testVal");
-    res = Whitebox.invokeMethod(avroExtractor, "addDerivedFields", row);
+    res = TestSupport.invokeMethod(avroExtractor, "addDerivedFields", row);
     Assert.assertEquals(res.getSchema().getFields().size(), 2);
     fieldValue = AvroUtils.getFieldValue(res, "test");
     Assert.assertTrue(fieldValue.isPresent());
@@ -219,7 +219,7 @@ public class AvroExtractorTest {
         ImmutableMap.of("type", "epoc", "source", "P1D"));
     when(jobKeys.getDerivedFields()).thenReturn(derivedFields);
     row = createSingletonRecordWithString("testVal");
-    res = Whitebox.invokeMethod(avroExtractor, "addDerivedFields", row);
+    res = TestSupport.invokeMethod(avroExtractor, "addDerivedFields", row);
     Assert.assertEquals(res.getSchema().getFields().size(), 2);
     fieldValue = AvroUtils.getFieldValue(res, "test");
     Assert.assertTrue(fieldValue.isPresent());
@@ -236,7 +236,7 @@ public class AvroExtractorTest {
         ImmutableMap.of("type", "epoc", "source", "start_time", "format", "yyyy-MM-dd"));
     when(jobKeys.getDerivedFields()).thenReturn(derivedFields);
     row = createSingletonRecordWithString("start_time", "2020-06-01");
-    res = Whitebox.invokeMethod(avroExtractor, "addDerivedFields", row);
+    res = TestSupport.invokeMethod(avroExtractor, "addDerivedFields", row);
     Assert.assertEquals(res.getSchema().getFields().size(), 2);
     fieldValue = AvroUtils.getFieldValue(res, "start_time");
     Assert.assertTrue(fieldValue.isPresent());
@@ -251,7 +251,7 @@ public class AvroExtractorTest {
         ImmutableMap.of("type", "epoc", "source", "start_time", "format", "yyyy-MM-dd"));
     when(jobKeys.getDerivedFields()).thenReturn(derivedFields);
     row = createSingletonRecordWithString("start_time", "notdatetime");
-    res = Whitebox.invokeMethod(avroExtractor, "addDerivedFields", row);
+    res = TestSupport.invokeMethod(avroExtractor, "addDerivedFields", row);
     // Since the type is supported, we created a new record with new columns.
     // In reality, the work unit will fail when processing the derived field's value.
     Assert.assertEquals(res.getSchema().getFields().size(), 2);
@@ -264,7 +264,7 @@ public class AvroExtractorTest {
         ImmutableMap.of("type", "boolean", "value", "true"));
     when(jobKeys.getDerivedFields()).thenReturn(derivedFields);
     row = createSingletonRecordWithString("testVal");
-    res = Whitebox.invokeMethod(avroExtractor, "addDerivedFields", row);
+    res = TestSupport.invokeMethod(avroExtractor, "addDerivedFields", row);
     Assert.assertEquals(res.getSchema().getFields().size(), 2);
     fieldValue = AvroUtils.getFieldValue(res, "test");
     Assert.assertTrue(fieldValue.isPresent());
@@ -294,7 +294,7 @@ public class AvroExtractorTest {
         ImmutableMap.of("type", "boolean", "source", "{{someBoolean}}"));
     when(jobKeys.getDerivedFields()).thenReturn(derivedFields);
     row = createSingletonRecordWithString("start_time", "2020-06-01");
-    res = Whitebox.invokeMethod(avroExtractor, "addDerivedFields", row);
+    res = TestSupport.invokeMethod(avroExtractor, "addDerivedFields", row);
     Assert.assertEquals(res.getSchema().getFields().size(), 6);
     fieldValue = AvroUtils.getFieldValue(res, "start_time");
     Assert.assertTrue(fieldValue.isPresent());
@@ -327,7 +327,7 @@ public class AvroExtractorTest {
     when(jobKeys.hasOutputSchema()).thenReturn(true);
     when(jobKeys.getOutputSchema()).thenReturn(schema);
     when(jobKeys.getOutputSchema()).thenReturn(schemaArray);
-    avroSchema = Whitebox.invokeMethod(avroExtractor, "getSchema");
+    avroSchema = TestSupport.invokeMethod(avroExtractor, "getSchema");
     Assert.assertEquals(avroSchema.getFields().size(), 3);
     Assert.assertEquals(avroSchema.getName(), "test");
     Assert.assertEquals(avroSchema.getNamespace(), "com.linkedin.test");

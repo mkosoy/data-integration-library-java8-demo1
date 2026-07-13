@@ -15,23 +15,18 @@ import com.linkedin.cdi.util.WorkUnitStatus;
 import org.apache.gobblin.source.extractor.filebased.FileBasedHelperException;
 import org.apache.gobblin.source.extractor.filebased.TimestampAwareFileBasedHelper;
 import org.apache.gobblin.source.extractor.hadoop.HadoopFsHelper;
-import org.powermock.api.mockito.PowerMockito;
-import org.powermock.core.classloader.annotations.PrepareForTest;
-import org.powermock.modules.testng.PowerMockTestCase;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
-import static org.mockito.Matchers.*;
-import static org.powermock.api.mockito.PowerMockito.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
 
 
 @Test
-@PrepareForTest({HadoopFsHelper.class, TimestampAwareFileBasedHelper.class})
-public class HdfsReadConnectionTest extends PowerMockTestCase {
+public class HdfsReadConnectionTest {
   @Test
   public void testGetFileList() throws Exception {
-    PowerMockito.mockStatic(HadoopFsHelper.class);
-    HadoopFsHelper fsHelper = PowerMockito.mock(HadoopFsHelper.class);
+    HadoopFsHelper fsHelper = mock(HadoopFsHelper.class);
 
     HdfsSource hdfsSource = new HdfsSource();
     SourceState sourceState = new SourceState();
@@ -67,8 +62,7 @@ public class HdfsReadConnectionTest extends PowerMockTestCase {
 
   @Test
   public void testGetFileInputStream() throws Exception {
-    PowerMockito.mockStatic(HadoopFsHelper.class);
-    HadoopFsHelper fsHelper = PowerMockito.mock(HadoopFsHelper.class);
+    HadoopFsHelper fsHelper = mock(HadoopFsHelper.class);
 
     HdfsSource hdfsSource = new HdfsSource();
     SourceState sourceState = new SourceState();

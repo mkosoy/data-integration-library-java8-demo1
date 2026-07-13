@@ -37,7 +37,7 @@ import org.joda.time.DateTimeZone;
 import org.joda.time.format.DateTimeFormat;
 import org.joda.time.format.DateTimeFormatter;
 import org.mockito.Mockito;
-import org.powermock.reflect.Whitebox;
+import com.linkedin.cdi.TestSupport;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
@@ -237,7 +237,7 @@ public class JsonExtractorTest {
     JsonObject pushDowns = new JsonObject();
     JsonObject actual;
     when(jsonExtractorKeys.getPushDowns()).thenReturn(pushDowns);
-    Assert.assertEquals(Whitebox.invokeMethod(jsonExtractor, "addDerivedFields", row).toString(), "{}");
+    Assert.assertEquals(TestSupport.invokeMethod(jsonExtractor, "addDerivedFields", row).toString(), "{}");
 
     derivedFields = ImmutableMap.of("formula",
         ImmutableMap.of("type", "epoc", "source", "currentdate"));
@@ -245,7 +245,7 @@ public class JsonExtractorTest {
     row.addProperty("start_time", "2020-06-01");
     when(jsonExtractorKeys.getPushDowns()).thenReturn(pushDowns);
     when(jobKeys.getDerivedFields()).thenReturn(derivedFields);
-    actual = Whitebox.invokeMethod(jsonExtractor, "addDerivedFields", row);
+    actual = TestSupport.invokeMethod(jsonExtractor, "addDerivedFields", row);
     Assert.assertEquals(actual.entrySet().size(), 2);
     Assert.assertTrue(actual.has("formula"));
     Assert.assertTrue(
@@ -258,7 +258,7 @@ public class JsonExtractorTest {
     row.addProperty("start_time", "2020-06-01");
     when(jsonExtractorKeys.getPushDowns()).thenReturn(pushDowns);
     when(jobKeys.getDerivedFields()).thenReturn(derivedFields);
-    actual = Whitebox.invokeMethod(jsonExtractor, "addDerivedFields", row);
+    actual = TestSupport.invokeMethod(jsonExtractor, "addDerivedFields", row);
     Assert.assertEquals(actual.entrySet().size(), 2);
     Assert.assertTrue(actual.has("formula"));
     Assert.assertEquals(actual.get("start_time").toString(), "\"2020-06-01\"");
@@ -268,14 +268,14 @@ public class JsonExtractorTest {
     when(jobKeys.getDerivedFields()).thenReturn(derivedFields);
     pushDowns.addProperty("non-formula", "testValue");
     Assert.assertEquals(
-        Whitebox.invokeMethod(jsonExtractor, "addDerivedFields", row).toString(),
+        TestSupport.invokeMethod(jsonExtractor, "addDerivedFields", row).toString(),
         "{\"start_time\":\"2020-06-01\",\"formula\":\"\"}");
 
     derivedFields = ImmutableMap.of("formula",
         ImmutableMap.of("type", "epoc", "source", "P0D", "format", "yyyy-MM-dd"));
     when(jobKeys.getDerivedFields()).thenReturn(derivedFields);
     pushDowns.addProperty("non-formula", "testValue");
-    actual = Whitebox.invokeMethod(jsonExtractor, "addDerivedFields", row);
+    actual = TestSupport.invokeMethod(jsonExtractor, "addDerivedFields", row);
     Assert.assertEquals(actual.entrySet().size(), 2);
     Assert.assertTrue(actual.has("formula"));
     Assert.assertEquals(actual.get("start_time").toString(), "\"2020-06-01\"");
@@ -285,7 +285,7 @@ public class JsonExtractorTest {
     when(jobKeys.getDerivedFields()).thenReturn(derivedFields);
     pushDowns.addProperty("non-formula", "testValue");
     row.addProperty("start_time", "1592809200000");
-    actual = Whitebox.invokeMethod(jsonExtractor, "addDerivedFields", row);
+    actual = TestSupport.invokeMethod(jsonExtractor, "addDerivedFields", row);
     Assert.assertEquals(actual.entrySet().size(), 2);
     Assert.assertTrue(actual.has("formula"));
     Assert.assertEquals(actual.get("start_time").toString(), "\"1592809200000\"");
@@ -297,9 +297,9 @@ public class JsonExtractorTest {
     pushDowns.addProperty("non-formula", "testValue");
     row.addProperty("uri", "invalid_uri");
     Assert.assertEquals(
-        Whitebox.invokeMethod(jsonExtractor, "addDerivedFields", row).toString(),
+        TestSupport.invokeMethod(jsonExtractor, "addDerivedFields", row).toString(),
         "{\"start_time\":\"1592809200000\",\"formula\":\"no match\",\"uri\":\"invalid_uri\"}");
-    actual = Whitebox.invokeMethod(jsonExtractor, "addDerivedFields", row);
+    actual = TestSupport.invokeMethod(jsonExtractor, "addDerivedFields", row);
     Assert.assertEquals(actual.entrySet().size(), 3);
     Assert.assertEquals(actual.get("start_time").toString(), "\"1592809200000\"");
     Assert.assertEquals(actual.get("formula").toString(), "\"no match\"");
@@ -312,9 +312,9 @@ public class JsonExtractorTest {
     pushDowns.addProperty("formula", "/syncs/1234");
     row.addProperty("uri", "invalid_uri");
     Assert.assertEquals(
-        Whitebox.invokeMethod(jsonExtractor, "addDerivedFields", row).toString(),
+        TestSupport.invokeMethod(jsonExtractor, "addDerivedFields", row).toString(),
         "{\"start_time\":\"1592809200000\",\"formula\":\"1234\",\"uri\":\"invalid_uri\"}");
-    actual = Whitebox.invokeMethod(jsonExtractor, "addDerivedFields", row);
+    actual = TestSupport.invokeMethod(jsonExtractor, "addDerivedFields", row);
     Assert.assertEquals(actual.entrySet().size(), 3);
     Assert.assertEquals(actual.get("start_time").toString(), "\"1592809200000\"");
     Assert.assertEquals(actual.get("formula").getAsString(), "1234");
@@ -325,7 +325,7 @@ public class JsonExtractorTest {
         ImmutableMap.of("type", "boolean", "value", "true"));
     when(jobKeys.getDerivedFields()).thenReturn(derivedFields);
     pushDowns.addProperty("non-formula", "testValue");
-    actual = Whitebox.invokeMethod(jsonExtractor, "addDerivedFields", row);
+    actual = TestSupport.invokeMethod(jsonExtractor, "addDerivedFields", row);
     Assert.assertEquals(actual.entrySet().size(), 3);
     Assert.assertTrue(actual.has("formula"));
     Assert.assertEquals(actual.get("formula").toString(), "true");
@@ -337,7 +337,7 @@ public class JsonExtractorTest {
     pushDowns.addProperty("nested", "result.key1");
     row.add("result", gson.fromJson("{\"key1\": \"value1\"}", JsonObject.class));
     when(jsonExtractorKeys.getPushDowns()).thenReturn(pushDowns);
-    actual = Whitebox.invokeMethod(jsonExtractor, "addDerivedFields", row);
+    actual = TestSupport.invokeMethod(jsonExtractor, "addDerivedFields", row);
     Assert.assertEquals(actual.entrySet().size(), 4);
     Assert.assertTrue(actual.has("formula"));
     Assert.assertEquals(actual.get("formula").toString(), "\"value1\"");
@@ -363,7 +363,7 @@ public class JsonExtractorTest {
         ImmutableMap.of("type", "number", "source", "{{someNumber}}"));
     when(jobKeys.getDerivedFields()).thenReturn(derivedFields);
     pushDowns.addProperty("non-formula", "testValue");
-    actual = Whitebox.invokeMethod(jsonExtractor, "addDerivedFields", row);
+    actual = TestSupport.invokeMethod(jsonExtractor, "addDerivedFields", row);
     Assert.assertEquals(actual.entrySet().size(), 9);
     DateTimeFormatter datetimeFormatter = DateTimeFormat.forPattern("yyyy-MM-dd");
     DateTime dateTime = datetimeFormatter.withZone(DateTimeZone.forID("America/Los_Angeles")).parseDateTime("2019-11-01");
@@ -383,38 +383,38 @@ public class JsonExtractorTest {
 
     when(jobKeys.getPaginationFields()).thenReturn(paginationKeys);
     JsonElement input = gson.fromJson("{\"page_start\":0, \"page_size\":100, \"page_number\":1}", JsonObject.class);
-    HashMap<ParameterTypes, Long> paginationValues = Whitebox.invokeMethod(jsonExtractor, "getNextPaginationValues", input);
+    HashMap<ParameterTypes, Long> paginationValues = TestSupport.invokeMethod(jsonExtractor, "getNextPaginationValues", input);
     Assert.assertEquals(paginationValues.size(), 3);
     Assert.assertEquals(paginationValues.get(ParameterTypes.PAGESIZE), Long.valueOf(100));
     Assert.assertEquals(paginationValues.get(ParameterTypes.PAGESTART), Long.valueOf(100));
 
     input = gson.fromJson("{\"page_size\":100, \"page_number\":1}", JsonObject.class);
-    paginationValues = Whitebox.invokeMethod(jsonExtractor, "getNextPaginationValues", input);
+    paginationValues = TestSupport.invokeMethod(jsonExtractor, "getNextPaginationValues", input);
     Assert.assertEquals(paginationValues.size(), 1);
     Assert.assertEquals(paginationValues.get(ParameterTypes.PAGENO), Long.valueOf(2));
 
     input = gson.fromJson("{\"page_start\":0, \"page_number\":1}", JsonObject.class);
-    paginationValues = Whitebox.invokeMethod(jsonExtractor, "getNextPaginationValues", input);
+    paginationValues = TestSupport.invokeMethod(jsonExtractor, "getNextPaginationValues", input);
     Assert.assertEquals(paginationValues.size(), 1);
     Assert.assertEquals(paginationValues.get(ParameterTypes.PAGENO), Long.valueOf(2));
 
     input = gson.fromJson("{\"page_number\":1}", JsonObject.class);
-    paginationValues = Whitebox.invokeMethod(jsonExtractor, "getNextPaginationValues", input);
+    paginationValues = TestSupport.invokeMethod(jsonExtractor, "getNextPaginationValues", input);
     Assert.assertEquals(paginationValues.size(), 1);
     Assert.assertEquals(paginationValues.get(ParameterTypes.PAGENO), Long.valueOf(2));
 
     gson.fromJson("{\"page_start\":null, \"page_size\":100, \"page_number\":1}", JsonObject.class);
-    paginationValues = Whitebox.invokeMethod(jsonExtractor, "getNextPaginationValues", input);
+    paginationValues = TestSupport.invokeMethod(jsonExtractor, "getNextPaginationValues", input);
     Assert.assertEquals(paginationValues.size(), 1);
     Assert.assertEquals(paginationValues.get(ParameterTypes.PAGENO), Long.valueOf(2));
 
     gson.fromJson("{\"page_start\":0, \"page_size\":null, \"page_number\":1}", JsonObject.class);
-    paginationValues = Whitebox.invokeMethod(jsonExtractor, "getNextPaginationValues", input);
+    paginationValues = TestSupport.invokeMethod(jsonExtractor, "getNextPaginationValues", input);
     Assert.assertEquals(paginationValues.size(), 1);
     Assert.assertEquals(paginationValues.get(ParameterTypes.PAGENO), Long.valueOf(2));
 
     input = gson.fromJson("test_primitive_value", JsonPrimitive.class);
-    paginationValues = Whitebox.invokeMethod(jsonExtractor, "getNextPaginationValues", input);
+    paginationValues = TestSupport.invokeMethod(jsonExtractor, "getNextPaginationValues", input);
     Assert.assertEquals(paginationValues.size(), 0);
   }
 
@@ -424,15 +424,15 @@ public class JsonExtractorTest {
     when(jobKeys.getSessionKeyField()).thenReturn(sessionKeyField);
     JsonElement input = gson.fromJson("[{\"notMore\": \"dummy\"}]", JsonArray.class);
     Assert.assertEquals(
-        Whitebox.invokeMethod(jsonExtractor, "retrieveSessionKeyValue", input), JsonNull.INSTANCE.toString());
+        TestSupport.invokeMethod(jsonExtractor, "retrieveSessionKeyValue", input), JsonNull.INSTANCE.toString());
 
     input = gson.fromJson("[{\"hasMore\": \"dummy\"}]", JsonArray.class);
     Assert.assertEquals(
-        Whitebox.invokeMethod(jsonExtractor, "retrieveSessionKeyValue", input), "dummy");
+        TestSupport.invokeMethod(jsonExtractor, "retrieveSessionKeyValue", input), "dummy");
 
     input = gson.fromJson("{\"notMore\": \"someValue\"}", JsonObject.class);
     Assert.assertEquals(
-        Whitebox.invokeMethod(jsonExtractor, "retrieveSessionKeyValue", input), StringUtils.EMPTY);
+        TestSupport.invokeMethod(jsonExtractor, "retrieveSessionKeyValue", input), StringUtils.EMPTY);
   }
 
   /**
@@ -443,7 +443,7 @@ public class JsonExtractorTest {
     when(source.getJobKeys().getTotalCountField()).thenReturn("");
     when(source.getJobKeys().getDataField()).thenReturn("items");
     JsonObject data = gson.fromJson("{\"records\":{\"totalRecords\":2},\"items\":{\"callId\":\"001\"}}", JsonObject.class);
-    Assert.assertEquals(Whitebox.invokeMethod(jsonExtractor, "getTotalCountValue", data), Long.valueOf(1));
+    Assert.assertEquals(TestSupport.invokeMethod(jsonExtractor, "getTotalCountValue", data), Long.valueOf(1));
   }
 
   /**
@@ -455,22 +455,22 @@ public class JsonExtractorTest {
     when(source.getJobKeys().getTotalCountField()).thenReturn("");
     when(source.getJobKeys().getDataField()).thenReturn("items.callId");
     JsonObject data = gson.fromJson("{\"records\":{\"totalRecords\":2},\"items\":{\"callId\":\"001\"}}", JsonObject.class);
-    Assert.assertEquals(Whitebox.invokeMethod(jsonExtractor, "getTotalCountValue", data), Long.valueOf(0));
+    Assert.assertEquals(TestSupport.invokeMethod(jsonExtractor, "getTotalCountValue", data), Long.valueOf(0));
   }
 
   @Test
   public void testLimitedCleanse() throws Exception {
     JsonElement input;
     input = gson.fromJson("{\"key\": \"value\"}", JsonObject.class);
-    Assert.assertEquals(Whitebox.invokeMethod(jsonExtractor, "limitedCleanse", input).toString()
+    Assert.assertEquals(TestSupport.invokeMethod(jsonExtractor, "limitedCleanse", input).toString()
         , input.toString());
 
     input = gson.fromJson("[{\"key\": \"value\"}]", JsonArray.class);
-    Assert.assertEquals(Whitebox.invokeMethod(jsonExtractor, "limitedCleanse", input).toString()
+    Assert.assertEquals(TestSupport.invokeMethod(jsonExtractor, "limitedCleanse", input).toString()
         , input.toString());
 
     input = gson.fromJson("test_primitive_value", JsonPrimitive.class);
-    Assert.assertEquals(Whitebox.invokeMethod(jsonExtractor, "limitedCleanse", input).toString()
+    Assert.assertEquals(TestSupport.invokeMethod(jsonExtractor, "limitedCleanse", input).toString()
         , input.toString());
   }
 
@@ -481,7 +481,7 @@ public class JsonExtractorTest {
   @Test (expectedExceptions = {RuntimeException.class})
   public void testWaitingBySessionKeyWithTimeout() throws Exception {
     when(jobKeys.isSessionStateEnabled()).thenReturn(false);
-    Assert.assertTrue(Whitebox.invokeMethod(jsonExtractor, "waitingBySessionKeyWithTimeout"));
+    Assert.assertTrue(TestSupport.invokeMethod(jsonExtractor, "waitingBySessionKeyWithTimeout"));
 
     when(jobKeys.isSessionStateEnabled()).thenReturn(true);
     when(jobKeys.getSessionStateCondition()).thenReturn("success|ready");
@@ -490,7 +490,7 @@ public class JsonExtractorTest {
     long timeout = 2000;
     when(jsonExtractorKeys.getStartTime()).thenReturn(secondsBeforeCurrentTime);
     when(source.getJobKeys().getSessionTimeout()).thenReturn(timeout);
-    Whitebox.invokeMethod(jsonExtractor, "waitingBySessionKeyWithTimeout");
+    TestSupport.invokeMethod(jsonExtractor, "waitingBySessionKeyWithTimeout");
   }
 
   /**
@@ -500,7 +500,7 @@ public class JsonExtractorTest {
   @Test
   public void testWaitingBySessionKeyWithTimeout2() throws Exception {
     when(jobKeys.isSessionStateEnabled()).thenReturn(false);
-    Assert.assertTrue(Whitebox.invokeMethod(jsonExtractor, "waitingBySessionKeyWithTimeout"));
+    Assert.assertTrue(TestSupport.invokeMethod(jsonExtractor, "waitingBySessionKeyWithTimeout"));
 
     when(jobKeys.isSessionStateEnabled()).thenReturn(true);
     when(jobKeys.getSessionStateCondition()).thenReturn("success|ready");
@@ -510,7 +510,7 @@ public class JsonExtractorTest {
     long timeout = 4000;
     when(jsonExtractorKeys.getStartTime()).thenReturn(secondsBeforeCurrentTime);
     when(jobKeys.getSessionTimeout()).thenReturn(timeout);
-    Assert.assertFalse(Whitebox.invokeMethod(jsonExtractor, "waitingBySessionKeyWithTimeout"));
+    Assert.assertFalse(TestSupport.invokeMethod(jsonExtractor, "waitingBySessionKeyWithTimeout"));
   }
 
   /**
@@ -524,21 +524,21 @@ public class JsonExtractorTest {
     when(jobKeys.getSessionStateFailCondition()).thenReturn("failed");
     when(jsonExtractorKeys.getSessionKeyValue()).thenReturn("failed");
 
-    Whitebox.invokeMethod(jsonExtractor, "waitingBySessionKeyWithTimeout");
+    TestSupport.invokeMethod(jsonExtractor, "waitingBySessionKeyWithTimeout");
   }
 
   @Test
   public void testIsSessionStateMatch() throws Exception {
     when(jobKeys.isSessionStateEnabled()).thenReturn(false);
-    Assert.assertFalse(Whitebox.invokeMethod(jsonExtractor, "isSessionStateMatch"));
+    Assert.assertFalse(TestSupport.invokeMethod(jsonExtractor, "isSessionStateMatch"));
 
     when(jobKeys.isSessionStateEnabled()).thenReturn(true);
     when(jobKeys.getSessionStateCondition()).thenReturn("success|ready");
     when(jsonExtractorKeys.getSessionKeyValue()).thenReturn("success");
-    Assert.assertTrue(Whitebox.invokeMethod(jsonExtractor, "isSessionStateMatch"));
+    Assert.assertTrue(TestSupport.invokeMethod(jsonExtractor, "isSessionStateMatch"));
 
     when(jsonExtractorKeys.getSessionKeyValue()).thenReturn("failed");
-    Assert.assertFalse(Whitebox.invokeMethod(jsonExtractor, "isSessionStateMatch"));
+    Assert.assertFalse(TestSupport.invokeMethod(jsonExtractor, "isSessionStateMatch"));
   }
 
   @Test
@@ -546,23 +546,23 @@ public class JsonExtractorTest {
     Map<String, Map<String, String>> derivedFields = new HashMap<>();
     JsonElement response = null;
     Assert.assertEquals(
-        Whitebox.invokeMethod(jsonExtractor, "retrievePushDowns", response, derivedFields),
+        TestSupport.invokeMethod(jsonExtractor, "retrievePushDowns", response, derivedFields),
         new JsonObject());
 
     response = JsonNull.INSTANCE;
     Assert.assertEquals(
-        Whitebox.invokeMethod(jsonExtractor, "retrievePushDowns", response, derivedFields),
+        TestSupport.invokeMethod(jsonExtractor, "retrievePushDowns", response, derivedFields),
         new JsonObject());
 
     response = new JsonArray();
     Assert.assertEquals(
-        Whitebox.invokeMethod(jsonExtractor, "retrievePushDowns", response, derivedFields),
+        TestSupport.invokeMethod(jsonExtractor, "retrievePushDowns", response, derivedFields),
         new JsonObject());
   }
 
   @Test
   public void testExtractJson() throws Exception {
     InputStream input = null;
-    Assert.assertNull(Whitebox.invokeMethod(jsonExtractor, "extractJson", input));
+    Assert.assertNull(TestSupport.invokeMethod(jsonExtractor, "extractJson", input));
   }
 }

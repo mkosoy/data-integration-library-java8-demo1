@@ -33,7 +33,7 @@ import org.joda.time.DateTime;
 import org.joda.time.DateTimeZone;
 import org.joda.time.format.DateTimeFormat;
 import org.joda.time.format.DateTimeFormatter;
-import org.mockito.Matchers;
+import org.mockito.ArgumentMatchers;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
@@ -642,7 +642,7 @@ public class MultistageSourceTest {
     MultistageSource<?, ?> source = new MultistageSource<>();
 
     SchemaReader mockFactory = mock(SchemaReader.class);
-    when(mockFactory.read(Matchers.any(), Matchers.any())).thenReturn(sampleSchema);
+    when(mockFactory.read(ArgumentMatchers.any(), ArgumentMatchers.any())).thenReturn(sampleSchema);
 
     source.setSourceState(state);
     source.jobKeys.setSchemaReader(mockFactory);

@@ -12,9 +12,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import org.apache.gobblin.crypto.GPGCodec;
-import org.mockito.internal.util.reflection.Whitebox;
 import org.testng.Assert;
 import org.testng.annotations.Test;
+import com.linkedin.cdi.TestSupport;
 
 import static org.mockito.Mockito.*;
 
@@ -64,7 +64,7 @@ public class GpgPreprocessorTest {
     params.addProperty("keystore_password", "gpgTest");
     params.addProperty("action", "decrypt");
     GpgDecryptProcessor preprocessor = new GpgDecryptProcessor(params);
-    Whitebox.setInternalState(preprocessor, "codec", mockedCodec);
+    TestSupport.setField(preprocessor, "codec", mockedCodec);
     CSVReader reader = new CSVReader(new InputStreamReader(preprocessor.process(inputStream)),',');
 
     Assert.assertEquals(2, reader.readAll().size());
@@ -80,7 +80,7 @@ public class GpgPreprocessorTest {
     JsonObject params = new JsonObject();
     params.addProperty("keystore_password", "gpgTest");
     GpgDecryptProcessor preprocessor = new GpgDecryptProcessor(params);
-    Whitebox.setInternalState(preprocessor, "codec", mockedCodec);
+    TestSupport.setField(preprocessor, "codec", mockedCodec);
     CSVReader reader = new CSVReader(new InputStreamReader(preprocessor.process(inputStream)), ',');
 
     Assert.assertEquals(2, reader.readAll().size());

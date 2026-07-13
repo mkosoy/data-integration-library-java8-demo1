@@ -7,23 +7,25 @@ package com.linkedin.cdi.factory;
 import org.apache.gobblin.configuration.State;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClientBuilder;
-import org.mockito.Mock;
-import org.powermock.api.mockito.PowerMockito;
-import org.powermock.core.classloader.annotations.PrepareForTest;
-import org.powermock.modules.testng.PowerMockTestCase;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
+import org.testng.annotations.BeforeMethod;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import static org.mockito.Mockito.*;
 
 
-@PrepareForTest({HttpClientBuilder.class})
-public class DefaultConnectionClientFactoryTest extends PowerMockTestCase {
-  @Mock
+public class DefaultConnectionClientFactoryTest {
   private HttpClientBuilder httpClientBuilder;
 
-  @Mock
   private CloseableHttpClient closeableHttpClient;
+
+  @BeforeMethod
+  public void setUp() {
+    httpClientBuilder = Mockito.mock(HttpClientBuilder.class);
+    closeableHttpClient = Mockito.mock(CloseableHttpClient.class);
+  }
 
   /**
    * Test whether an Apache HttpClient is produced as expected
@@ -31,9 +33,10 @@ public class DefaultConnectionClientFactoryTest extends PowerMockTestCase {
   @Test
   public void testGet() {
     DefaultConnectionClientFactory factory = new DefaultConnectionClientFactory();
-    PowerMockito.mockStatic(HttpClientBuilder.class);
-    PowerMockito.when(HttpClientBuilder.create()).thenReturn(httpClientBuilder);
-    when(httpClientBuilder.build()).thenReturn(closeableHttpClient);
-    Assert.assertEquals(factory.getHttpClient(new State()), closeableHttpClient);
+    try (MockedStatic<HttpClientBuilder> mocked = mockStatic(HttpClientBuilder.class)) {
+      mocked.when(HttpClientBuilder::create).thenReturn(httpClientBuilder);
+      when(httpClientBuilder.build()).thenReturn(closeableHttpClient);
+      Assert.assertEquals(factory.getHttpClient(new State()), closeableHttpClient);
+    }
   }
 }
